@@ -1,0 +1,13 @@
+<strings>
+    <string id="AppName">Run Coach</string>
+
+    <string id="hrCeilingRunTitle">Run: max heart rate (bpm, top of Zone 2)</string>
+    <string id="hrCeilingBikeTitle">Bike: max heart rate (bpm)</string>
+    <string id="cadenceFloorTitle">Run: min cadence (steps/min)</string>
+    <string id="runWalkTitle">Run/walk intervals</string>
+    <string id="runMinutesTitle">Run minutes</string>
+    <string id="walkMinutesTitle">Walk minutes</string>
+    <string id="fatigueOnTitle">Fatigue check (WALK 1 MIN)</string>
+    <string id="kneeBaseTitle">Knee-safe distance at start (mi, 0 = off)</string>
+    <string id="weeklyGrowthTitle">Weekly distance increase (%)</string>
+</strings>
