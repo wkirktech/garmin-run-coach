@@ -12,7 +12,7 @@ A heart-rate and stride coach for easy-run training on the Garmin Instinct 3 AMO
 
 Between alerts the field shows the phase, time left and heart rate, e.g. `RUN 2:55 121`. Alerts flash in yellow.
 
-**Background picture:** in a 1-field layout the text sits on a beach picture (turn it off with the *Beach background* setting). Before building, run `python tools/make_beach.py` for the built-in drawn beach, or `python tools/make_beach.py --photo C:/path/your.jpg` to use your own photo. The picture is git-ignored, so a personal photo never lands in the repo. On a bike it shows `HR 121/128` and only the heart-rate alert is active.
+**Background picture:** in a 1-field layout the text sits on a beach picture (turn it off with the *Beach background* setting). Before building, run `python tools/make_beach.py` for the built-in drawn beach, or `python tools/make_beach.py --photo C:/path/your.jpg` to use your own photo. The repo includes the vacation beach photo (`resources/drawables/beach.png`, already dimmed), so it builds as is. Re-run the script only to change the picture. On a bike it shows `HR 121/128` and only the heart-rate alert is active.
 
 Walking (cadence under 130) never triggers SHORT STEPS. A short spike up a hill (under 20 s) never triggers EASY.
 

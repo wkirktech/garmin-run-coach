@@ -4,5 +4,4 @@ bin/
 *.der
 *.pem
 developer_key*
-resources/drawables/beach.png
 beach_preview.png

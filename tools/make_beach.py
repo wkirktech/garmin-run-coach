@@ -3,7 +3,7 @@
 python tools/make_beach.py            -> resources/drawables/beach.png (dimmed for readability)
 python tools/make_beach.py --preview  -> also writes beach_preview.png with sample run text
 python tools/make_beach.py --photo C:/path/pic.jpg [--preview]  -> use your own photo instead (center-cropped, dimmed)
-beach.png is git-ignored, so a personal photo never ends up in the repo. Run this once before building.
+The repo ships beach.png (the author's own vacation photo). Re-run this only to swap the picture.
 """
 import math
 import random
