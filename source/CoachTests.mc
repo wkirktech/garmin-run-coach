@@ -157,7 +157,8 @@ function fieldScreenText(logger as Logger) as Boolean {
     info.currentHeartRate = 121;
     info.currentCadence = 166;
     info.currentSpeed = 2.4;
-    var text = f.compute(info) as String;
+    f.compute(info);
+    var text = f.screenText();
     logger.debug("screen='" + text + "' cap=" + f.engine().capMiles.format("%.2f"));
     return text.equals("RUN 2:55 121") && f.engine().capMiles > 2.7;
 }

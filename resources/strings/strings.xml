@@ -10,4 +10,5 @@
     <string id="fatigueOnTitle">Fatigue check (WALK 1 MIN)</string>
     <string id="kneeBaseTitle">Knee-safe distance at start (mi, 0 = off)</string>
     <string id="weeklyGrowthTitle">Weekly distance increase (%)</string>
+    <string id="beachOnTitle">Beach background (full-screen layout)</string>
 </strings>

@@ -10,7 +10,9 @@ A heart-rate and stride coach for easy-run training on the Garmin Instinct 3 AMO
 | Run/walk | 4 min run / 1 min walk | **RUN** (two quick buzzes, rising tone) / **WALK** (long buzz, falling tone) |
 | Knee-safe distance | 2.8 mi, growing 10% a week from your first run, up to 13.1 | long buzz + success tone, **DONE** |
 
-Between alerts the field shows the phase, time left and heart rate, e.g. `RUN 2:55 121`. On a bike it shows `HR 121/128` and only the heart-rate alert is active.
+Between alerts the field shows the phase, time left and heart rate, e.g. `RUN 2:55 121`. Alerts flash in yellow.
+
+**Background picture:** in a 1-field layout the text sits on a beach picture (turn it off with the *Beach background* setting). Before building, run `python tools/make_beach.py` for the built-in drawn beach, or `python tools/make_beach.py --photo C:/path/your.jpg` to use your own photo. The picture is git-ignored, so a personal photo never lands in the repo. On a bike it shows `HR 121/128` and only the heart-rate alert is active.
 
 Walking (cadence under 130) never triggers SHORT STEPS. A short spike up a hill (under 20 s) never triggers EASY.
 

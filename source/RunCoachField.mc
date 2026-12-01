@@ -1,6 +1,7 @@
 import Toybox.Activity;
 import Toybox.Application;
 import Toybox.Attention;
+import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
@@ -12,7 +13,7 @@ import Toybox.WatchUi;
 // Run: heart-rate ceiling (EASY), cadence floor (SHORT STEPS), fatigue
 // check (WALK 1 MIN), run/walk cues (RUN / WALK) and a knee-safe distance
 // that grows each week (DONE). Bike: heart-rate ceiling only.
-class RunCoachField extends WatchUi.SimpleDataField {
+class RunCoachField extends WatchUi.DataField {
 
     private const METERS_PER_MILE = 1609.344;
     private const SHOW_ALERT_SECS = 8;
@@ -23,16 +24,23 @@ class RunCoachField extends WatchUi.SimpleDataField {
     private var _alertText as String = "";
     private var _alertUntil as Number = 0;
     private var _capReady as Boolean = false;
+    private var _text as String = "";
+    private var _alerting as Boolean = false;
+    private var _beachOn as Boolean = true;
+    private var _beach as WatchUi.BitmapResource? = null;
 
     function initialize() {
-        SimpleDataField.initialize();
-        label = "COACH";
+        DataField.initialize();
         _engine = new CoachEngine();
         loadSettings();
     }
 
     function engine() as CoachEngine {
         return _engine;
+    }
+
+    function screenText() as String {
+        return _text;
     }
 
     // ---- settings ---------------------------------------------------------
@@ -46,6 +54,7 @@ class RunCoachField extends WatchUi.SimpleDataField {
         _engine.runSecs = (readNum("runMinutes", 4.0) * 60).toNumber();
         _engine.walkSecs = (readNum("walkMinutes", 1.0) * 60).toNumber();
         _engine.fatigueOn = readBool("fatigueOn", true);
+        _beachOn = readBool("beachOn", true);
         _capReady = false;   // recomputed when the activity starts
     }
 
@@ -121,7 +130,7 @@ class RunCoachField extends WatchUi.SimpleDataField {
 
     // ---- main loop ------------------------------------------------------
 
-    function compute(info as Activity.Info) as Numeric or Time.Duration or String or Null {
+    function compute(info as Activity.Info) as Void {
         var t = (info.timerTime == null) ? 0 : (info.timerTime as Number) / 1000;
         var meters = info.elapsedDistance;
         var dist = (meters == null) ? 0.0 : meters.toFloat() / METERS_PER_MILE;
@@ -134,10 +143,65 @@ class RunCoachField extends WatchUi.SimpleDataField {
             _alertText = alertText(alert);
             _alertUntil = t + SHOW_ALERT_SECS;
         }
-        if (t < _alertUntil) {
-            return _alertText;
+        _alerting = t < _alertUntil;
+        _text = _alerting ? _alertText : status(t, hr);
+    }
+
+    // ---- screen ---------------------------------------------------------
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var full = w >= 200 && h >= 200;   // a 1-field layout gets the picture
+        dc.setColor(Graphics.COLOR_TRANSPARENT, Graphics.COLOR_BLACK);
+        dc.clear();
+        if (full && _beachOn) {
+            if (_beach == null) {
+                try {
+                    _beach = WatchUi.loadResource(Rez.Drawables.Beach) as WatchUi.BitmapResource;
+                } catch (e) {
+                    _beachOn = false;   // not enough memory: plain screen
+                }
+            }
+            if (_beach != null) {
+                var b = _beach as WatchUi.BitmapResource;
+                dc.drawBitmap((w - b.getWidth()) / 2, (h - b.getHeight()) / 2, b);
+            }
         }
-        return status(t, hr);
+        var color = _alerting ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE;
+        var font = fit(dc, _text, w * 9 / 10);
+        if (full) {
+            outlined(dc, w / 2, h / 2 - dc.getFontHeight(font) / 2 - dc.getFontHeight(Graphics.FONT_XTINY) / 2 - 4,
+                Graphics.FONT_XTINY, "COACH", Graphics.COLOR_WHITE);
+        }
+        outlined(dc, w / 2, h / 2, font, _text, color);
+    }
+
+    // Largest font that fits the width.
+    private function fit(dc as Graphics.Dc, text as String, maxW as Number) as Graphics.FontType {
+        var fonts = [Graphics.FONT_LARGE, Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY];
+        for (var i = 0; i < fonts.size(); i++) {
+            if (dc.getTextWidthInPixels(text, fonts[i]) <= maxW) {
+                return fonts[i];
+            }
+        }
+        return Graphics.FONT_XTINY;
+    }
+
+    // Text with a black outline so it reads on top of the photo.
+    private function outlined(dc as Graphics.Dc, x as Number, y as Number, font as Graphics.FontType,
+            text as String, color as Graphics.ColorType) as Void {
+        var just = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        for (var dx = -2; dx <= 2; dx += 2) {
+            for (var dy = -2; dy <= 2; dy += 2) {
+                if (dx != 0 || dy != 0) {
+                    dc.drawText(x + dx, y + dy, font, text, just);
+                }
+            }
+        }
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y, font, text, just);
     }
 
     private function status(t as Number, hr as Number?) as String {
